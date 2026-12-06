@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amer Karim — Complex Numbers Calculator</title>
+<style>
+:root{--bg:#0f1117;--card:#171a23;--line:#2a2f3d;--txt:#e8eaf0;--dim:#9aa3b5;--acc:#4da3ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:26px 20px 8px;max-width:920px;margin:0 auto}
+h1{font-size:22px;margin:0 0 6px}
+header p{color:var(--dim);margin:0;font-size:14px}
+main{max-width:920px;margin:0 auto;padding:10px 20px 40px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font-size:16px;margin:0 0 4px}
+.hint{color:var(--dim);font-size:13px;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:8px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--dim);gap:4px}
+input,select{background:#0d1017;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font-size:15px;width:130px}
+input.wide{width:220px}
+button{background:var(--acc);color:#08101c;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
+.out{margin-top:12px;font-size:15px}
+.out table{border-collapse:collapse;width:100%}
+.out td{padding:5px 8px;border-bottom:1px solid var(--line)}
+.out td:first-child{color:var(--dim);width:42%}
+.err{color:#ff8a8a}
+footer{max-width:920px;margin:0 auto;padding:0 20px 30px;color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Complex Numbers Calculator</h1>
+  <p>Add, multiply and divide complex numbers, find modulus, argument and polar form, powers by de Moivre and all n-th roots. Type numbers like 3+4i. Built for Thanawiya algebra by Amer Karim.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>1. Arithmetic</h2>
+    <p class="hint">Write numbers as 3+4i, 2-i, 5 or -2i.</p>
+    <div class="row">
+      <label>z₁<input id="za" class="wide" type="text" value="3+4i"></label>
+      <label>z₂<input id="zb" class="wide" type="text" value="1-2i"></label>
+      <button id="btnOps">Calculate</button>
+    </div>
+    <div class="out" id="outOps"></div>
+  </section>
+  <section class="card">
+    <h2>2. Modulus, argument and polar form</h2>
+    <p class="hint">The argument is measured from the positive real axis, between −180° and 180°.</p>
+    <div class="row">
+      <label>z<input id="zp" class="wide" type="text" value="1+i"></label>
+      <button id="btnPolar">Convert</button>
+    </div>
+    <div class="out" id="outPolar"></div>
+  </section>
+  <section class="card">
+    <h2>3. Powers and roots</h2>
+    <p class="hint">zⁿ by de Moivre. For n of 1 or more, also every n-th root of z.</p>
+    <div class="row">
+      <label>z<input id="zw" class="wide" type="text" value="1+i"></label>
+      <label>n<input id="zn" type="number" value="3" step="any"></label>
+      <button id="btnPow">Compute</button>
+    </div>
+    <div class="out" id="outPow"></div>
+  </section>
+  <section class="card">
+    <h2>4. Powers of i</h2>
+    <p class="hint">Reduce i to any whole power.</p>
+    <div class="row">
+      <label>n<input id="in" type="number" value="27" step="any"></label>
+      <button id="btnI">Reduce</button>
+    </div>
+    <div class="out" id="outI"></div>
+  </section>
+</main>
+<footer>Amer Karim · complex numbers tool · results rounded to 4 decimals.</footer>
+<script src="lib.js"></script>
+<script>
+function $(id){ return document.getElementById(id); }
+function num(id){ var v = $(id).value; if (String(v).trim() === '') return NaN; return Number(v); }
+function fmt(v, dp){
+  if (v === null || v === undefined || !isFinite(v)) return '—';
+  var p = Math.pow(10, dp === undefined ? 4 : dp), r = Math.round(v * p) / p;
+  if (Object.is(r, -0)) r = 0;
+  return String(r);
+}
+function table(el, pairs){
+  var h = '<table>';
+  for (var i = 0; i < pairs.length; i++) h += '<tr><td>' + pairs[i][0] + '</td><td>' + pairs[i][1] + '</td></tr>';
+  el.innerHTML = h + '</table>';
+}
+function fail(el, m){ el.innerHTML = '<span class="err">' + m + '</span>'; }
+
+function z(id){ var v = CplxLib.parse($(id).value); return v; }
+$('btnOps').onclick = function(){
+  var a = z('za'), b = z('zb');
+  if (!a || !b) { fail($('outOps'), 'Write numbers like 3+4i, 2-i, 5 or -2i.'); return; }
+  var q = CplxLib.div(a, b);
+  table($('outOps'), [
+    ['z₁ + z₂', CplxLib.fmt(CplxLib.add(a, b))],
+    ['z₁ − z₂', CplxLib.fmt(CplxLib.sub(a, b))],
+    ['z₁ × z₂', CplxLib.fmt(CplxLib.mul(a, b))],
+    ['z₁ ÷ z₂', q ? CplxLib.fmt(q) : 'undefined: z₂ is zero'],
+    ['Conjugate of z₁', CplxLib.fmt(CplxLib.conj(a))],
+    ['z₁ × its conjugate', CplxLib.fmt(CplxLib.mul(a, CplxLib.conj(a))) + ' (= |z₁|²)']
+  ]);
+};
+$('btnPolar').onclick = function(){
+  var a = z('zp');
+  if (!a) { fail($('outPolar'), 'Write a number like 1+i or -3.'); return; }
+  var ang = CplxLib.argDeg(a);
+  if (ang === null) { table($('outPolar'), [['Modulus', '0'], ['Argument', 'undefined for zero']]); return; }
+  var m = CplxLib.mod(a);
+  table($('outPolar'), [['Modulus |z|', fmt(m)], ['Argument', fmt(ang, 2) + '° (' + fmt(ang * Math.PI / 180) + ' rad)'], ['Polar form', fmt(m) + ' (cos ' + fmt(ang, 2) + '° + i sin ' + fmt(ang, 2) + '°)']]);
+};
+$('btnPow').onclick = function(){
+  var a = z('zw'), n = num('zn');
+  if (!a) { fail($('outPow'), 'Write the number like 1+i.'); return; }
+  if (!isFinite(n) || Math.floor(n) !== n) { fail($('outPow'), 'The power n must be a whole number.'); return; }
+  var p = CplxLib.pow(a, n);
+  if (!p) { fail($('outPow'), 'Zero has no negative powers.'); return; }
+  var rows = [['zⁿ by de Moivre', CplxLib.fmt(p)]];
+  if (n >= 1) {
+    var rs = CplxLib.roots(a, n), list = [];
+    for (var i = 0; i < rs.length; i++) list.push(CplxLib.fmt(rs[i]));
+    rows.push(['All ' + n + ' roots of z', list.join(' ; ')]);
+  }
+  table($('outPow'), rows);
+};
+$('btnI').onclick = function(){
+  var n = num('in');
+  if (!isFinite(n) || Math.floor(n) !== n) { fail($('outI'), 'Enter a whole number.'); return; }
+  table($('outI'), [['i^' + n, CplxLib.fmt(CplxLib.iPower(n))], ['Rule', 'powers of i repeat every 4: 1, i, −1, −i']]);
+};
+
+</script>
+</body>
+</html>
