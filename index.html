@@ -119,7 +119,12 @@ $('btnPow').onclick = function(){
   if (!isFinite(n) || Math.floor(n) !== n) { fail($('outPow'), 'The power n must be a whole number.'); return; }
   var p = CplxLib.pow(a, n);
   if (!p) { fail($('outPow'), 'Zero has no negative powers.'); return; }
-  var rows = [['zⁿ by de Moivre', CplxLib.fmt(p)]];
+  var rows = [];
+  if (!isFinite(p.re) || !isFinite(p.im)) {
+    rows.push(['zⁿ by de Moivre', 'too large to show: |z|ⁿ overflows this calculator, which handles numbers up to about 10^308. Try a smaller n.']);
+  } else {
+    rows.push(['zⁿ by de Moivre', CplxLib.fmt(p)]);
+  }
   if (n >= 1 && n <= 100) {
     var rs = CplxLib.roots(a, n), list = [];
     for (var i = 0; i < rs.length; i++) list.push(CplxLib.fmt(rs[i]));
