@@ -63,6 +63,7 @@
   // all n-th roots
   function roots(a, n) {
     if (!(n >= 1) || Math.floor(n) !== n) return null;
+    if (n > 1000) return null;   // a student typing a huge n must not lock the page up
     if (a.re === 0 && a.im === 0) return [C(0, 0)];
     var r = Math.pow(mod(a), 1 / n), base = Math.atan2(a.im, a.re), out = [];
     for (var k = 0; k < n; k++) {
