@@ -1,0 +1,12 @@
+{
+  "name": "amer-karim-complex-numbers",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Complex number arithmetic, polar form, de Moivre powers and roots for Thanawiya algebra, by Amer Karim",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "author": "Amer Karim"
+}
