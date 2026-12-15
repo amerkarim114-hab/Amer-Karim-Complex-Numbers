@@ -1,0 +1,137 @@
+[
+  {
+    "name": "addTwo",
+    "input": "add 3+4i 1-2i",
+    "expected": "OK 4 + 2i"
+  },
+  {
+    "name": "subTwo",
+    "input": "sub 3+4i 1-2i",
+    "expected": "OK 2 + 6i"
+  },
+  {
+    "name": "mulTwo",
+    "input": "mul 3+4i 1-2i",
+    "expected": "OK 11 \u2212 2i"
+  },
+  {
+    "name": "divTwo",
+    "input": "div 3+4i 1-2i",
+    "expected": "OK -1 + 2i"
+  },
+  {
+    "name": "addRealOnly",
+    "input": "add 5 2",
+    "expected": "OK 7"
+  },
+  {
+    "name": "mulPureImaginary",
+    "input": "mul 2i 3i",
+    "expected": "OK -6"
+  },
+  {
+    "name": "conj",
+    "input": "conj 2-3i",
+    "expected": "OK 2 + 3i"
+  },
+  {
+    "name": "mod",
+    "input": "mod 3+4i",
+    "expected": "OK 5.000000"
+  },
+  {
+    "name": "modImaginary",
+    "input": "mod -i",
+    "expected": "OK 1.000000"
+  },
+  {
+    "name": "argFirstQuadrant",
+    "input": "arg 3+4i",
+    "expected": "OK 53.130102"
+  },
+  {
+    "name": "argNegativeReal",
+    "input": "arg -1",
+    "expected": "OK 180.000000"
+  },
+  {
+    "name": "argImaginary",
+    "input": "arg i",
+    "expected": "OK 90.000000"
+  },
+  {
+    "name": "polar",
+    "input": "polar 5 53.13010235415598",
+    "expected": "OK 3 + 4i"
+  },
+  {
+    "name": "powSquare",
+    "input": "pow 3+4i 2",
+    "expected": "OK -7 + 24i"
+  },
+  {
+    "name": "powNegative",
+    "input": "pow 1+i -1",
+    "expected": "OK 0.5 \u2212 0.5i"
+  },
+  {
+    "name": "rootsFourth",
+    "input": "roots 1 4",
+    "expected": "OK 1; i; -1; \u2212i"
+  },
+  {
+    "name": "rootsCubeEight",
+    "input": "roots 8 3",
+    "expected": "OK 2; -1 + 1.7321i; -1 \u2212 1.7321i"
+  },
+  {
+    "name": "ipowThree",
+    "input": "ipow 3",
+    "expected": "OK \u2212i"
+  },
+  {
+    "name": "ipowNegativeOne",
+    "input": "ipow -1",
+    "expected": "OK \u2212i"
+  },
+  {
+    "name": "parseScientific",
+    "input": "mul 1.5e2+0.5i 1",
+    "expected": "OK 150 + 0.5i"
+  },
+  {
+    "name": "parseTypographicMinus",
+    "input": "add \u22123\u22124i 0",
+    "expected": "OK -3 \u2212 4i"
+  },
+  {
+    "name": "parseJ",
+    "input": "add 3+4j 0",
+    "expected": "OK 3 + 4i"
+  },
+  {
+    "name": "errDivideByZero",
+    "input": "div 1 0",
+    "expected": "ERROR INVALID_INPUT"
+  },
+  {
+    "name": "errArgZero",
+    "input": "arg 0",
+    "expected": "ERROR INVALID_INPUT"
+  },
+  {
+    "name": "errNotANumber",
+    "input": "add abc 1i",
+    "expected": "ERROR INVALID_INPUT"
+  },
+  {
+    "name": "errFractionalPower",
+    "input": "pow 3+4i 2.5",
+    "expected": "ERROR INVALID_INPUT"
+  },
+  {
+    "name": "errZeroRoots",
+    "input": "roots 1 0",
+    "expected": "ERROR INVALID_INPUT"
+  }
+]
