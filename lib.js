@@ -8,7 +8,7 @@
   function C(re, im) { return { re: re, im: im || 0 }; }
   // parse "3+4i", "3 - 4i", "-i", "2i", "5", "i", "1.5e2+0.5i"
   function parse(str) {
-    var s = String(str).replace(/\s+/g, '').replace(/−/g, '-').replace(/j/gi, 'i');
+    var s = String(str).replace(/\s+/g, '').replace(/\u2212/g, '-').replace(/j/gi, 'i');
     if (!s) return null;
     if (!/^[0-9eE.+\-i]+$/.test(s)) return null;
     var terms = s.match(/[+-]?[^+-]+(?:[eE][+-]?[^+-]+)?/g);
@@ -47,7 +47,8 @@
     return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d);
   }
   function conj(a) { return C(a.re, -a.im); }
-  function mod(a) { return Math.hypot(a.re, a.im); }
+  // sqrt(re*re + im*im) rather than Math.hypot: every language runs the same three operations.
+  function mod(a) { return Math.sqrt(a.re * a.re + a.im * a.im); }
   function argDeg(a) {
     if (a.re === 0 && a.im === 0) return null;
     return Math.atan2(a.im, a.re) * 180 / Math.PI;
@@ -78,13 +79,24 @@
     var m = ((n % 4) + 4) % 4;
     return [C(1, 0), C(0, 1), C(-1, 0), C(0, -1)][m];
   }
+  // One way to write a number down, shared by every language: whole numbers plain,
+  // otherwise four decimals with trailing zeros trimmed.
+  function numStr(x) {
+    if (!fin(x)) return '\u2014';
+    if (x === Math.trunc(x) && Math.abs(x) < 1e15) return String(x);
+    var p = Math.pow(10, 4), n = Math.floor(Math.abs(x) * p + 0.5), s = String(n);
+    while (s.length <= 4) s = '0' + s;
+    s = s.slice(0, s.length - 4) + '.' + s.slice(s.length - 4);
+    s = s.replace(/0+$/, '').replace(/\.$/, '');
+    return (x < 0 && n !== 0 ? '-' : '') + s;
+  }
   function round(x, dp) { var p = Math.pow(10, dp === undefined ? 4 : dp); var r = Math.round(x * p) / p; return Object.is(r, -0) ? 0 : r; }
   function fmt(z, dp) {
     var re = round(z.re, dp), im = round(z.im, dp);
-    if (im === 0) return String(re);
-    var ims = (Math.abs(im) === 1 ? '' : String(Math.abs(im))) + 'i';
-    if (re === 0) return (im < 0 ? '−' : '') + ims;
-    return re + (im < 0 ? ' − ' : ' + ') + ims;
+    if (im === 0) return numStr(re);
+    var ims = (Math.abs(im) === 1 ? '' : numStr(Math.abs(im))) + 'i';
+    if (re === 0) return (im < 0 ? '\u2212' : '') + ims;
+    return re + (im < 0 ? ' \u2212 ' : ' + ') + ims;
   }
-  return { C: C, parse: parse, add: add, sub: sub, mul: mul, div: div, conj: conj, mod: mod, argDeg: argDeg, fromPolar: fromPolar, pow: pow, roots: roots, iPower: iPower, fmt: fmt, round: round };
+  return { C: C, parse: parse, numStr: numStr, add: add, sub: sub, mul: mul, div: div, conj: conj, mod: mod, argDeg: argDeg, fromPolar: fromPolar, pow: pow, roots: roots, iPower: iPower, fmt: fmt, round: round };
 });
